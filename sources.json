@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "version": 53,
+  "version": 54,
   "trackers": [
     "udp://tracker.opentrackr.org:1337/announce",
     "http://tracker.opentrackr.org:1337/announce",
@@ -758,6 +758,26 @@
           {
             "path": "info_hash",
             "equals": "0000000000000000000000000000000000000000"
+          },
+          {
+            "path": "category",
+            "starts_with": "1"
+          },
+          {
+            "path": "category",
+            "starts_with": "3"
+          },
+          {
+            "path": "category",
+            "starts_with": "4"
+          },
+          {
+            "path": "category",
+            "starts_with": "5"
+          },
+          {
+            "path": "category",
+            "starts_with": "6"
           }
         ],
         "fields": {
@@ -767,6 +787,125 @@
           "seeders": "seeders"
         }
       }
+    },
+    {
+      "id": "apibay-video",
+      "name": "The Pirate Bay (video)",
+      "kinds": [
+        "anime",
+        "series",
+        "movie"
+      ],
+      "cooldown_secs": 300,
+      "hosts": [
+        "https://apibay.org"
+      ],
+      "request": {
+        "path": "/q.php",
+        "query": {
+          "q": "{term}",
+          "cat": "200"
+        }
+      },
+      "response": {
+        "format": "json",
+        "drop": [
+          {
+            "path": "name",
+            "equals": "No results returned"
+          },
+          {
+            "path": "info_hash",
+            "equals": "0000000000000000000000000000000000000000"
+          },
+          {
+            "path": "category",
+            "starts_with": "1"
+          },
+          {
+            "path": "category",
+            "starts_with": "3"
+          },
+          {
+            "path": "category",
+            "starts_with": "4"
+          },
+          {
+            "path": "category",
+            "starts_with": "5"
+          },
+          {
+            "path": "category",
+            "starts_with": "6"
+          }
+        ],
+        "fields": {
+          "title": "name",
+          "hash": "info_hash",
+          "size": "size",
+          "seeders": "seeders"
+        }
+      },
+      "fallback": true
+    },
+    {
+      "id": "apibay-plain",
+      "name": "The Pirate Bay (plain)",
+      "kinds": [
+        "anime",
+        "series",
+        "movie"
+      ],
+      "cooldown_secs": 300,
+      "hosts": [
+        "https://apibay.org"
+      ],
+      "request": {
+        "path": "/q.php",
+        "query": {
+          "q": "{term}"
+        }
+      },
+      "response": {
+        "format": "json",
+        "drop": [
+          {
+            "path": "name",
+            "equals": "No results returned"
+          },
+          {
+            "path": "info_hash",
+            "equals": "0000000000000000000000000000000000000000"
+          },
+          {
+            "path": "category",
+            "starts_with": "1"
+          },
+          {
+            "path": "category",
+            "starts_with": "3"
+          },
+          {
+            "path": "category",
+            "starts_with": "4"
+          },
+          {
+            "path": "category",
+            "starts_with": "5"
+          },
+          {
+            "path": "category",
+            "starts_with": "6"
+          }
+        ],
+        "fields": {
+          "title": "name",
+          "hash": "info_hash",
+          "size": "size",
+          "seeders": "seeders"
+        }
+      },
+      "fallback": true
     },
     {
       "id": "zilean",
