@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "version": 55,
+  "version": 56,
   "trackers": [
     "udp://tracker.opentrackr.org:1337/announce",
     "http://tracker.opentrackr.org:1337/announce",
@@ -1246,6 +1246,377 @@
           "hash": "torznab:attr@infohash",
           "size": "torznab:attr@size",
           "seeders": "torznab:attr@seeders"
+        }
+      }
+    },
+    {
+      "id": "torrentclaw",
+      "name": "TorrentClaw",
+      "kinds": [
+        "series",
+        "movie"
+      ],
+      "fanout": "once",
+      "min_interval_secs": 1,
+      "hosts": [
+        "https://torrentclaw.com"
+      ],
+      "request": {
+        "path": {
+          "$kind": {
+            "movie": "/api/stremio/stream/movie/{imdb}.json",
+            "series": "/api/stremio/stream/series/{imdb}:{season}:{episode}.json"
+          }
+        },
+        "headers": {
+          "user-agent": "Akidev/1.0 (+https://akidev.live)",
+          "accept": "application/json"
+        }
+      },
+      "response": {
+        "format": "json",
+        "rows": "streams",
+        "dedupe": {
+          "avoid": "(?i)(?:^|[^a-z0-9])(?:bonus|discarded|deleted|behind[ ._]*the[ ._]*scenes|bloopers?|outtakes?)(?:[^a-z0-9]|$)"
+        },
+        "fields": {
+          "title": "behaviorHints.filename",
+          "hash": "infoHash",
+          "size": {
+            "coalesce": [
+              "behaviorHints.videoSize",
+              {
+                "regex": {
+                  "from": "title",
+                  "pattern": "(?i)💾\\s*([0-9.]+\\s*(?:KB|MB|GB|TB))"
+                }
+              }
+            ]
+          },
+          "seeders": {
+            "regex": {
+              "from": "title",
+              "pattern": "👤\\s*([0-9]+)"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "meteor",
+      "name": "Meteor",
+      "kinds": [
+        "series",
+        "movie"
+      ],
+      "fanout": "once",
+      "min_interval_secs": 1,
+      "hosts": [
+        "https://meteorfortheweebs.midnightignite.me"
+      ],
+      "request": {
+        "path": {
+          "$kind": {
+            "movie": "/stream/movie/{imdb}.json",
+            "series": "/stream/series/{imdb}:{season}:{episode}.json"
+          }
+        }
+      },
+      "response": {
+        "format": "json",
+        "rows": "streams",
+        "dedupe": {
+          "avoid": "(?i)(?:^|[^a-z0-9])(?:bonus|discarded|deleted|behind[ ._]*the[ ._]*scenes|bloopers?|outtakes?)(?:[^a-z0-9]|$)"
+        },
+        "fields": {
+          "title": "behaviorHints.filename",
+          "hash": "infoHash",
+          "file_idx": "fileIdx",
+          "size": "behaviorHints.videoSize",
+          "seeders": {
+            "regex": {
+              "from": "description",
+              "pattern": "👥\\s*([0-9]+)"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "comet",
+      "name": "Comet",
+      "kinds": [
+        "series",
+        "movie"
+      ],
+      "fanout": "once",
+      "min_interval_secs": 1,
+      "hosts": [
+        "https://comet.feels.legal",
+        "https://cometfortheweebs.midnightignite.me",
+        "https://comet.forthewizards.uk"
+      ],
+      "request": {
+        "path": {
+          "$kind": {
+            "movie": "/stream/movie/{imdb}.json",
+            "series": "/stream/series/{imdb}:{season}:{episode}.json"
+          }
+        }
+      },
+      "response": {
+        "format": "json",
+        "rows": "streams",
+        "dedupe": {
+          "avoid": "(?i)(?:^|[^a-z0-9])(?:bonus|discarded|deleted|behind[ ._]*the[ ._]*scenes|bloopers?|outtakes?)(?:[^a-z0-9]|$)"
+        },
+        "fields": {
+          "title": {
+            "coalesce": [
+              "behaviorHints.filename",
+              {
+                "regex": {
+                  "from": "description",
+                  "pattern": "📄\\s*([^\\n]+)"
+                }
+              }
+            ]
+          },
+          "hash": "infoHash",
+          "file_idx": "fileIdx",
+          "size": {
+            "coalesce": [
+              "behaviorHints.videoSize",
+              {
+                "regex": {
+                  "from": "description",
+                  "pattern": "(?i)💾\\s*([0-9.]+\\s*(?:KB|MB|GB|TB))"
+                }
+              }
+            ]
+          },
+          "seeders": {
+            "regex": {
+              "from": "description",
+              "pattern": "👤\\s*([0-9]+)"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "mediafusion",
+      "name": "MediaFusion",
+      "kinds": [
+        "series",
+        "movie"
+      ],
+      "fanout": "once",
+      "min_interval_secs": 1,
+      "hosts": [
+        "https://mediafusionfortheweebs.midnightignite.me"
+      ],
+      "request": {
+        "path": {
+          "$kind": {
+            "movie": "/stream/movie/{imdb}.json",
+            "series": "/stream/series/{imdb}:{season}:{episode}.json"
+          }
+        }
+      },
+      "response": {
+        "format": "json",
+        "rows": "streams",
+        "dedupe": {
+          "avoid": "(?i)(?:^|[^a-z0-9])(?:bonus|discarded|deleted|behind[ ._]*the[ ._]*scenes|bloopers?|outtakes?)(?:[^a-z0-9]|$)"
+        },
+        "fields": {
+          "title": "behaviorHints.filename",
+          "hash": "infoHash",
+          "file_idx": "fileIdx",
+          "size": "behaviorHints.videoSize"
+        }
+      }
+    },
+    {
+      "id": "stremthru-torz",
+      "name": "StremThru Torz",
+      "kinds": [
+        "series",
+        "movie"
+      ],
+      "fanout": "once",
+      "fallback": true,
+      "min_interval_secs": 1,
+      "hosts": [
+        "https://stremthrufortheweebs.midnightignite.me"
+      ],
+      "request": {
+        "path": "/v0/torznab/api",
+        "query": {
+          "t": {
+            "$kind": {
+              "series": "tvsearch",
+              "movie": "movie"
+            }
+          },
+          "imdbid": "{imdb}",
+          "season": {
+            "$kind": {
+              "series": "{season}",
+              "movie": ""
+            }
+          },
+          "ep": {
+            "$kind": {
+              "series": "{episode}",
+              "movie": ""
+            }
+          }
+        }
+      },
+      "response": {
+        "format": "rss",
+        "fields": {
+          "title": "title",
+          "hash": {
+            "coalesce": [
+              "torznab:attr@infohash",
+              {
+                "magnet_hash": "torznab:attr@magneturl"
+              }
+            ]
+          },
+          "magnet": "torznab:attr@magneturl",
+          "size": "torznab:attr@size",
+          "seeders": "torznab:attr@seeders"
+        }
+      }
+    },
+    {
+      "id": "torrentgalaxy",
+      "name": "TorrentGalaxy",
+      "kinds": [
+        "series",
+        "movie"
+      ],
+      "fanout": "per-title",
+      "min_interval_secs": 1,
+      "hosts": [
+        "https://torrentgalaxy.one"
+      ],
+      "request": {
+        "path": "/api/rss/search/",
+        "query": {
+          "q": "{term}"
+        }
+      },
+      "response": {
+        "format": "rss",
+        "dedupe": {
+          "avoid": "(?i)(?:^|[^a-z0-9])(?:bonus|discarded|deleted|behind[ ._]*the[ ._]*scenes|bloopers?|outtakes?)(?:[^a-z0-9]|$)"
+        },
+        "fields": {
+          "title": "title",
+          "hash": {
+            "magnet_hash": "enclosure@url"
+          },
+          "magnet": "enclosure@url",
+          "size": {
+            "regex": {
+              "from": "description",
+              "pattern": "(?i)^([0-9.]+\\s*(?:KB|MB|GB|TB))"
+            }
+          },
+          "seeders": {
+            "regex": {
+              "from": "description",
+              "pattern": "-\\s*([0-9]+)\\s+seeders"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "therarbg",
+      "name": "TheRARBG",
+      "kinds": [
+        "series",
+        "movie"
+      ],
+      "fanout": "per-title",
+      "min_interval_secs": 1,
+      "hosts": [
+        "https://therarbg.to"
+      ],
+      "request": {
+        "path": "/api/rss/search/",
+        "query": {
+          "q": "{term}"
+        }
+      },
+      "response": {
+        "format": "rss",
+        "dedupe": {
+          "avoid": "(?i)(?:^|[^a-z0-9])(?:bonus|discarded|deleted|behind[ ._]*the[ ._]*scenes|bloopers?|outtakes?)(?:[^a-z0-9]|$)"
+        },
+        "fields": {
+          "title": "title",
+          "hash": {
+            "magnet_hash": "enclosure@url"
+          },
+          "magnet": "enclosure@url",
+          "size": {
+            "regex": {
+              "from": "description",
+              "pattern": "(?i)^([0-9.]+\\s*(?:KB|MB|GB|TB))"
+            }
+          },
+          "seeders": {
+            "regex": {
+              "from": "description",
+              "pattern": "-\\s*([0-9]+)\\s+seeders"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "bt4g",
+      "name": "BT4G",
+      "kinds": [
+        "series",
+        "movie"
+      ],
+      "fanout": "per-title",
+      "min_interval_secs": 1,
+      "hosts": [
+        "https://bt4gprx.com",
+        "https://bt4g.com",
+        "https://bt4g.org"
+      ],
+      "request": {
+        "path": "/search",
+        "query": {
+          "q": "{term}",
+          "page": "rss"
+        }
+      },
+      "response": {
+        "format": "rss",
+        "must_contain_term": true,
+        "fields": {
+          "title": "title",
+          "hash": {
+            "magnet_hash": "link"
+          },
+          "magnet": "link",
+          "size": {
+            "regex": {
+              "from": "description",
+              "pattern": "(?i)<br>\\s*([0-9.]+\\s*[KMGT]B)\\s*<br>"
+            }
+          }
         }
       }
     },

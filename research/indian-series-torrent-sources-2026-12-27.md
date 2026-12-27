@@ -4,51 +4,72 @@ Date: 2026-12-27
 
 ## Result
 
-One new indexer is added to `sources.json` (version 55): **Bitmagnet**, a public Torznab endpoint run by MidnightIgnite. It returns series and movie torrents from a DHT index and fills the main Indian TV gaps.
+`sources.json` version 56 adds eight indexers for series and movies. The live document (version 54) returned 0 releases for India's Got Latent S02E02, Comicstaan S01E01 and S02E01, and Koffee with Karan S02E01 and S04E01. With version 56, a local release search from the same network returns releases for all of those except Koffee S02E01.
 
-Local release search after the change (same network that blocks Torrentio and Knaben):
+Local release search (try-local.sh, same network that blocks Torrentio and Knaben):
 
-| Title and episode | Live sources before (api.akidev.live, 2026-12-27) | With Bitmagnet |
-| --- | --- | --- |
-| India's Got Latent S02E02 | 0 | 1 (S02 1080p FK99 pack) |
-| India's Got Latent S01E01 | 1 (torrentio) | 2 (S01 1080p and 2160p FK99 packs) plus apibay |
-| India's Got Latent S02E01 | 2 (torrentio) | 1 (S02 1080p FK99 pack) |
-| Comicstaan S01E01 | 0 | 2 (S01 packs) |
-| Koffee with Karan S04E01 | 0 | 14 (apibay 7, Bitmagnet 7) |
-| Koffee with Karan S01E01 | 1 (torrentio) | 1 in this network; Torrentio is blocked here |
-| Koffee with Karan S02E01 | 0 | 0 (no S02-only release found in any public index checked) |
+| Title and episode | Live version 54 | Version 56 | Sources |
+| --- | --- | --- | --- |
+| India's Got Latent S02E02 | 0 | 1 | bitmagnet |
+| India's Got Latent S01E01 | 1 | 8 | apibay, comet, mediafusion, meteor |
+| India's Got Latent S02E01 | 2 | 1 (plus live 2 from Torrentio) | bitmagnet |
+| Comicstaan S01E01 | 0 | 8 | bitmagnet, comet, meteor |
+| Koffee with Karan S01E01 | 1 | 4 | bitmagnet, comet, mediafusion, meteor |
+| Koffee with Karan S04E01 | 0 | 20 | apibay, bitmagnet, comet, meteor, torrentclaw |
+| Koffee with Karan S06E01 | 1 (zilean) | 12 | bitmagnet, comet, meteor, torrentclaw, torrentgalaxy, zilean |
+| Koffee with Karan S06E15 | 1 (zilean) | 8 | bitmagnet, comet, therarbg, torrentclaw, zilean |
+| Koffee with Karan S02E01 | 0 | 0 | no S02-only release in any index checked |
 
-## Source
+## Indexers added (version 56)
 
-- Endpoint: `https://bitmagnetfortheweebs.midnightignite.me/torznab/api`
-- Operator: MidnightIgnite. Announced public for people to use: https://www.reddit.com/r/StremioAddons/comments/1p0ro1b/fortheweebs_bitmagnet_public_torznab_endpoint/
-- Software: Bitmagnet (MIT), https://github.com/bitmagnet-io/bitmagnet and https://bitmagnet.io
-- Request: `GET /torznab/api?t=search&q={term}&cat=5000&limit=100` for series, `cat=2000` for movies.
-- Read: `title`, `torznab:attr@infohash`, `torznab:attr@size`, `torznab:attr@seeders`.
-- `fanout: per-title`, `must_contain_term: true`, `min_interval_secs: 1`.
-- Live samples: "Koffee with Karan" 39 items; "India's Got Latent" 3 items; "Comicstaan" 13 items; "Panchayat S01" 24 items; "Mirzapur S01" 29 items; "The Kapil Sharma Show" 28 items; "Bigg Boss S01" 30 items.
-- A saved real response is the fixture `crates/core/tests/fixtures/indexers/bitmagnet.xml` in the code repo, with the test `bitmagnet_reads_its_public_torznab_feed`.
+| Id | Type | Request | Notes |
+| --- | --- | --- | --- |
+| `bitmagnet` | Public Torznab, MidnightIgnite | `/torznab/api?t=search&q={term}&cat=5000&limit=100` (`cat=2000` for movies) | Operator announced it public: https://www.reddit.com/r/StremioAddons/comments/1p0ro1b/fortheweebs_bitmagnet_public_torznab_endpoint/ . Software: Bitmagnet (MIT). `per-title`, `must_contain_term`. |
+| `torrentclaw` | Stremio addon, torrentclaw.com | `/api/stremio/stream/series/{imdb}:{season}:{episode}.json` | Public addon, no account. Needs a descriptive User-Agent. `once`. |
+| `meteor` | Stremio addon, MidnightIgnite | `/stream/series/{imdb}:{season}:{episode}.json` | Public addon. `once`. |
+| `comet` | Stremio addon, three public instances | `/stream/series/{imdb}:{season}:{episode}.json` | Hosts: comet.feels.legal, cometfortheweebs.midnightignite.me, comet.forthewizards.uk. `once`. |
+| `mediafusion` | Stremio addon, MidnightIgnite | `/stream/series/{imdb}:{season}:{episode}.json` | `once`. |
+| `stremthru-torz` | Public Torznab, MidnightIgnite | `/v0/torznab/api?t=tvsearch&imdbid={imdb}&season={season}&ep={episode}` | Fallback. Series rows carry the show title only. |
+| `torrentgalaxy` | RSS search, torrentgalaxy.one | `/api/rss/search/?q={term}` | The HTML search needs a cookie; the RSS search works without one. `per-title`. |
+| `therarbg` | RSS search, therarbg.to | `/api/rss/search/?q={term}` | Same RSS shape as TorrentGalaxy. `per-title`. |
+| `bt4g` | RSS search, bt4gprx.com, bt4g.com, bt4g.org | `/search?q={term}&page=rss` | The HTML search has a Cloudflare challenge; the RSS search answers without one. `per-title`, `must_contain_term`. No seeder count. |
 
-## Candidates evaluated but not added
+Notes:
 
-- **TorrentClaw Stremio addon** (`https://torrentclaw.com/api/stremio/...`): very good coverage (Koffee S04E01 11 rows, India's Got Latent S02E02 2, Comicstaan 4). Its Terms of Service say the API is for personal, non-commercial use only and that using its data to power another product or service needs a commercial agreement. Not added to the public document.
-- **Meteor** (`https://meteorfortheweebs.midnightignite.me`): good coverage (India's Got Latent S01E01 5 rows, Comicstaan 4, Koffee S01E01 1). Its Terms of Service say: "Don't: ... scrape Meteor or copy its results into another service". Not added to the public document.
-- **Comet and MediaFusion public instances**: good coverage, same decision as the 2026-11-24 research: public-instance terms do not permit automated bulk use. A self-hosted instance is the permitted route.
-- **StremThru Torz** (Midnight public Torznab): works, but for series it returns the show title as the release name with no season or episode text (for example "India's Got Latent (2024)"), so the ranking cannot match an episode. Not useful for series.
-- **Zilean Torznab** (Midnight): same data as the existing `zilean` and `zilean-anime` indexers, which are already in the document.
-- **1337x, EXT.to, UIndex, BT4G, TorrentGalaxy, TheRARBG**: Cloudflare challenge or cookie/HTML pages; the document format reads JSON or RSS only. Torrentio and Bitmagnet already carry many of their releases.
-- **TorrentClaw REST API / Torznab**: magnets and hashes need a free API key, which cannot go in the public document.
-- **DesiTorrents and BwTorrents**: private trackers that need an account. They need a code plugin (or a server key), not a public source.
-- **Desi direct-download sites** (DownloadHub, Movies Counter, Vegamovies, HDMovieHub, Zeefliz and others): no magnets or info hashes. Not a torrent source.
+- TorrentGalaxy and TheRARBG serve the same catalogue; they are listed as two hosts so one failing does not stop the other.
+- TorrentClaw, Meteor, Comet and MediaFusion are added at the maintainer's request; the maintainer will ask their operators for permission separately. Their terms currently limit automated use or copying results into another service (see below).
+- BT4G is not reachable from the local test network (the network blocks the domain). Its RSS was fetched through a read-only reader and parsed against a saved real answer; the release search could not reach it.
+- The local test network blocks Torrentio, Knaben and 1337x, so the live numbers for those sources come from `https://api.akidev.live/v1/releases`.
 
-## If more coverage is wanted
+## Terms recorded
 
-1. Self-host Bitmagnet or Comet/MediaFusion on the Akidev server and add that instance as a host. These are open-source and self-hosting is allowed by their licences.
-2. Ask TorrentClaw or the Meteor operator for permission to use their endpoint from the app.
-3. Ship the addon as an optional plugin for users who choose to install it on their own.
+- Meteor (https://meteorfortheweebs.midnightignite.me/terms): "Don't: ... scrape Meteor or copy its results into another service".
+- TorrentClaw (https://torrentclaw.com/terms, section 9): the API is provided for personal, non-commercial use; using its data to power another product or service needs a commercial agreement.
+- Comet and MediaFusion: the 2026-11-24 research recorded that public-instance terms do not permit automated bulk use. ElfHosted's public instance policy says automated, bulk or commercial use is not permitted.
+- Bitmagnet: MidnightIgnite announced the endpoint as public for people to use.
+
+## Not added
+
+| Source | Reason |
+| --- | --- |
+| 1337x | Cloudflare challenge on every page and no search RSS/JSON. Covered indirectly by Torrentio, Bitmagnet, TorrentClaw, Comet and Meteor. |
+| EXT.to | Cloudflare challenge. No RSS search endpoint answers. |
+| UIndex | Cloudflare challenge on search and RSS; its Torznab ("RSS Pro") needs a paid key. |
+| DesiTorrents | Private tracker. Root redirects to `/login`; the login form has a captcha and encrypted fields; the register page is invite-only. Cannot be automated without an account and solving the captcha. |
+| BwTorrents | Private tracker (`login.php`, Cloudflare front). Needs an account. |
+| Comet/MediaFusion Comet-ElfHosted instance | Not added; the three public Comet instances used instead. |
+
+If the user has a DesiTorrents or BwTorrents account and the site offers a personal RSS link with a passkey, that link can go in a per-user plugin (with the passkey in the plugin file, never in `sources.json`). No such feed could be checked without an account.
+
+## Tests
+
+- Source checker: `version 56: 37 indexers, 4 providers`.
+- Code repo tests: 440 passed, including parser tests with saved real answers in `crates/core/tests/fixtures/indexers/`:
+  `bitmagnet.xml`, `torrentclaw.json`, `meteor.json`, `comet.json`, `mediafusion.json`, `stremthru-torz.xml`, `torrentgalaxy.xml`, `therarbg.xml`, `bt4g.xml`.
+- Local release search: `try-local.sh sources.json` for series-tt33094114-s1e1, series-tt33094114-s2e2, series-tt7336778-s1e1, series-tt0445883-s1e1, series-tt0445883-s4e1, series-tt0445883-s6e1, series-tt0445883-s6e15.
 
 ## Limits
 
-- Tested from the local network, where Torrentio, Knaben and 1337x are blocked by the network filter. Results for those sources were taken from `https://api.akidev.live/v1/releases` (live document version 54) on the same day.
 - One sample per endpoint. Uptime is not measured.
-- Koffee with Karan season 2 has no single-season release in the public indexes checked; the only multi-season pack (S01-S06) is refused by the engine on purpose.
+- The season pack results depend on the torrent file list being available at play time.
+- Koffee with Karan season 2 has no single-season release in the indexes checked; the multi-season pack (S01-S06) is refused by the engine on purpose.
