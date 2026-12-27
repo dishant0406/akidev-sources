@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "version": 54,
+  "version": 55,
   "trackers": [
     "udp://tracker.opentrackr.org:1337/announce",
     "http://tracker.opentrackr.org:1337/announce",
@@ -1209,6 +1209,43 @@
           "hash": "infohash",
           "size": "size",
           "seeders": "seeders"
+        }
+      }
+    },
+    {
+      "id": "bitmagnet",
+      "name": "Bitmagnet",
+      "kinds": [
+        "series",
+        "movie"
+      ],
+      "fanout": "per-title",
+      "min_interval_secs": 1,
+      "hosts": [
+        "https://bitmagnetfortheweebs.midnightignite.me"
+      ],
+      "request": {
+        "path": "/torznab/api",
+        "query": {
+          "t": "search",
+          "q": "{term}",
+          "cat": {
+            "$kind": {
+              "series": "5000",
+              "movie": "2000"
+            }
+          },
+          "limit": "100"
+        }
+      },
+      "response": {
+        "format": "rss",
+        "must_contain_term": true,
+        "fields": {
+          "title": "title",
+          "hash": "torznab:attr@infohash",
+          "size": "torznab:attr@size",
+          "seeders": "torznab:attr@seeders"
         }
       }
     },
