@@ -2,74 +2,86 @@
 
 Date: 2026-12-27
 
-## Result
+## Result (sources.json version 58)
 
-`sources.json` version 56 adds eight indexers for series and movies. The live document (version 54) returned 0 releases for India's Got Latent S02E02, Comicstaan S01E01 and S02E01, and Koffee with Karan S02E01 and S04E01. With version 56, a local release search from the same network returns releases for all of those except Koffee S02E01.
+`sources.json` now has 39 indexers. Eleven came from this research: `bitmagnet`, `torrentclaw`, `meteor`, `comet`, `comet-midnight`, `comet-wizards`, `mediafusion`, `stremthru-torz`, `torrentgalaxy`, `therarbg`, `bt4g`.
 
-Local release search (try-local.sh, same network that blocks Torrentio and Knaben):
+What the three asked shows look like from the local test network (try-local.sh, version 58). This network blocks Torrentio, Knaben and BT4G; where those matter the result was read through a read-only reader.
 
-| Title and episode | Live version 54 | Version 56 | Sources |
+| Show and season | Episodes | Covered | Missing |
 | --- | --- | --- | --- |
-| India's Got Latent S02E02 | 0 | 1 | bitmagnet |
-| India's Got Latent S01E01 | 1 | 8 | apibay, comet, mediafusion, meteor |
-| India's Got Latent S02E01 | 2 | 1 (plus live 2 from Torrentio) | bitmagnet |
-| Comicstaan S01E01 | 0 | 8 | bitmagnet, comet, meteor |
-| Koffee with Karan S01E01 | 1 | 4 | bitmagnet, comet, mediafusion, meteor |
-| Koffee with Karan S04E01 | 0 | 20 | apibay, bitmagnet, comet, meteor, torrentclaw |
-| Koffee with Karan S06E01 | 1 (zilean) | 12 | bitmagnet, comet, meteor, torrentclaw, torrentgalaxy, zilean |
-| Koffee with Karan S06E15 | 1 (zilean) | 8 | bitmagnet, comet, therarbg, torrentclaw, zilean |
-| Koffee with Karan S02E01 | 0 | 0 | no S02-only release in any index checked |
+| India's Got Latent S2 | 9 (E1-E9) | 9 | none |
+| Koffee with Karan S9 | 11 (E1-E11) | 9 | E7, E10 |
+| Bigg Boss S20 | 106 (E1-E106) | 5 | E1, E3, E62, E63, E64 present; the other 101 are missing |
 
-## Indexers added (version 56)
+Details:
 
-| Id | Type | Request | Notes |
+- Koffee S9 E1-E6: Comet, Comet (Midnight), Comet (Wizards), Meteor, Zilean, Bitmagnet. E8: Comet (needed the ranking fix below). E9: Comet (Midnight) only (the row comes from Comet's TorBox text-search scraper). E11: Comet + Comet (Midnight).
+- India's Got Latent S2 E1-E9: Bitmagnet, Meteor, Comet, TorrentClaw, Zilean, apibay (at least two per episode).
+- Bigg Boss S20: E1 (Comet, Meteor), E3 (official StremThru, "Bigg.Boss.S20E03.BBHin.Day.02.Sanchalan.Gone.Wrong.1080p.JHS.WEB.DL.AAC2.0.H.264-DTR.mkv"; not reachable from this network, read through a reader), E62-E64 (Comet, Comet Midnight, Meteor, official StremThru).
+
+## Indexers added and why
+
+| Id | Type | Request | Why it was added |
 | --- | --- | --- | --- |
-| `bitmagnet` | Public Torznab, MidnightIgnite | `/torznab/api?t=search&q={term}&cat=5000&limit=100` (`cat=2000` for movies) | Operator announced it public: https://www.reddit.com/r/StremioAddons/comments/1p0ro1b/fortheweebs_bitmagnet_public_torznab_endpoint/ . Software: Bitmagnet (MIT). `per-title`, `must_contain_term`. |
-| `torrentclaw` | Stremio addon, torrentclaw.com | `/api/stremio/stream/series/{imdb}:{season}:{episode}.json` | Public addon, no account. Needs a descriptive User-Agent. `once`. |
-| `meteor` | Stremio addon, MidnightIgnite | `/stream/series/{imdb}:{season}:{episode}.json` | Public addon. `once`. |
-| `comet` | Stremio addon, three public instances | `/stream/series/{imdb}:{season}:{episode}.json` | Hosts: comet.feels.legal, cometfortheweebs.midnightignite.me, comet.forthewizards.uk. `once`. |
-| `mediafusion` | Stremio addon, MidnightIgnite | `/stream/series/{imdb}:{season}:{episode}.json` | `once`. |
-| `stremthru-torz` | Public Torznab, MidnightIgnite | `/v0/torznab/api?t=tvsearch&imdbid={imdb}&season={season}&ep={episode}` | Fallback. Series rows carry the show title only. |
-| `torrentgalaxy` | RSS search, torrentgalaxy.one | `/api/rss/search/?q={term}` | The HTML search needs a cookie; the RSS search works without one. `per-title`. |
-| `therarbg` | RSS search, therarbg.to | `/api/rss/search/?q={term}` | Same RSS shape as TorrentGalaxy. `per-title`. |
-| `bt4g` | RSS search, bt4gprx.com, bt4g.com, bt4g.org | `/search?q={term}&page=rss` | The HTML search has a Cloudflare challenge; the RSS search answers without one. `per-title`, `must_contain_term`. No seeder count. |
+| `bitmagnet` | Public Torznab, MidnightIgnite | `/torznab/api?t=search&q={term}&cat=5000` (`2000` for movies) | DHT index; covers IGL S1/S2 packs, Koffee S1-S8, Comicstaan. `per-title`. |
+| `torrentclaw` | Stremio addon, torrentclaw.com | `/api/stremio/stream/series/{imdb}:{season}:{episode}.json` | IGL S2 per-episode rows, Koffee S4/S6. Needs a descriptive User-Agent. |
+| `meteor` | Stremio addon, MidnightIgnite | `/stream/series/{imdb}:{season}:{episode}.json` | IGL S1/S2, Koffee S1-S6/S9E1, Bigg Boss S20E1. |
+| `comet` | Stremio addon, comet.feels.legal | `/stream/series/...` | Koffee S9 E1-E6, E8, E11; IGL S1/S2. |
+| `comet-midnight` | Stremio addon, cometfortheweebs.midnightignite.me | same | Different rows from the same software: Koffee S9E9, IGL S2, Bigg Boss S20E62-E64. The engine uses only the first host that answers, so each Comet instance is its own indexer. |
+| `comet-wizards` | Stremio addon, comet.forthewizards.uk | same | Comet instance; adds rows on some episodes. |
+| `mediafusion` | Stremio addon, MidnightIgnite | same | Koffee S1E1, IGL S2E1/E2/E4. |
+| `stremthru-torz` | Public Torznab, official + Midnight | `/v0/torznab/api?t=search&imdbid={imdb}` | Fallback. Fixed this run: `t=tvsearch&season&ep` returns 0 on both instances; `t=search&imdbid` returns all torrents for the show. The official instance (stremthru.13377001.xyz) has 121 Koffee items, 564 Bigg Boss items and 24 IGL items; Bigg Boss S20 rows are E3, E62, E63, E64. |
+| `torrentgalaxy` | RSS search, torrentgalaxy.one | `/api/rss/search/?q={term}` | The HTML search needs a cookie; the RSS search does not. Koffee S6. |
+| `therarbg` | RSS search, therarbg.to | `/api/rss/search/?q={term}` | Same catalogue as TorrentGalaxy, separate domain. |
+| `bt4g` | RSS search, bt4gprx.com (mirrors bt4g.com, bt4g.org) | `/search?q={term}&page=rss` | DHT index; IGL S1/S2 packs. No seeders. |
 
-Notes:
+## Fixes made along the way
 
-- TorrentGalaxy and TheRARBG serve the same catalogue; they are listed as two hosts so one failing does not stop the other.
-- TorrentClaw, Meteor, Comet and MediaFusion are added at the maintainer's request; the maintainer will ask their operators for permission separately. Their terms currently limit automated use or copying results into another service (see below).
-- BT4G is not reachable from the local test network (the network blocks the domain). Its RSS was fetched through a read-only reader and parsed against a saved real answer; the release search could not reach it.
-- The local test network blocks Torrentio, Knaben and 1337x, so the live numbers for those sources come from `https://api.akidev.live/v1/releases`.
+- **Comet instances split.** One entry with three hosts only ever asked the first one (`comet.feels.legal`). Koffee S9E09 and Bigg Boss S20E63/E64 were only on the Midnight instance. Now there are three entries: `comet`, `comet-midnight`, `comet-wizards`.
+- **StremThru Torz query.** The old `t=tvsearch&imdbid=...&season=...&ep=...` request returns an empty feed on both instances even when the torrent exists. Changed to `t=search&imdbid={imdb}` (what Comet itself uses) and added the official host first.
+- **Episode ranking (`crates/core/src/releases.rs`, code repo).** `rank_series_releases_by` dropped Koffee S9E08 because the file name carries `(2026)` (the air year) and the catalogue year is 2004 (the first season). A release that names the requested season and episode is no longer rejected by the year guard; packs without episode markers still must match the year. Test: `a_named_episode_keeps_the_year_of_its_season`.
+- **Parser tests.** Real saved answers in `crates/core/tests/fixtures/indexers/`: bitmagnet, torrentclaw, meteor, comet, mediafusion, stremthru-torz, torrentgalaxy, therarbg, bt4g.
 
-## Terms recorded
+## Where the missing episodes exist (and why they cannot be added as torrents)
 
-- Meteor (https://meteorfortheweebs.midnightignite.me/terms): "Don't: ... scrape Meteor or copy its results into another service".
-- TorrentClaw (https://torrentclaw.com/terms, section 9): the API is provided for personal, non-commercial use; using its data to power another product or service needs a commercial agreement.
-- Comet and MediaFusion: the 2026-11-24 research recorded that public-instance terms do not permit automated bulk use. ElfHosted's public instance policy says automated, bulk or commercial use is not permitted.
-- Bitmagnet: MidnightIgnite announced the endpoint as public for people to use.
+The missing episodes were found as direct-download HTTP links, not torrents:
 
-## Not added
+- **HdHub** Stremio addon (`https://hdhub.thevolecitor.qzz.io/...`): HTTP streams (PixelDrain / FSL / Cloudflare R2) for Koffee S9E07 (1080p + 720p), S9E09, S9E10, S9E11 and many Bigg Boss S20 episodes. Example file names: `Koffee.With.Karan.S09E07.1080p.JHS.WEB-DL.English.DDP5.1.H.264-HDHub4u.Ag.mkv`, `Bigg.Boss.S20E02.1080p.JHS.WEB-DL.Hindi.2.0.x264-HDHub4u.Ms`.
+- **DesiFlix** Stremio addon (`https://manifest.desitvhub.eu.org`): HTTP streams for Koffee S09E07 (3), Bigg Boss S20E02 (1), IGL S2E09 (2).
 
-| Source | Reason |
-| --- | --- |
-| 1337x | Cloudflare challenge on every page and no search RSS/JSON. Covered indirectly by Torrentio, Bitmagnet, TorrentClaw, Comet and Meteor. |
-| EXT.to | Cloudflare challenge. No RSS search endpoint answers. |
-| UIndex | Cloudflare challenge on search and RSS; its Torznab ("RSS Pro") needs a paid key. |
-| DesiTorrents | Private tracker. Root redirects to `/login`; the login form has a captcha and encrypted fields; the register page is invite-only. Cannot be automated without an account and solving the captcha. |
-| BwTorrents | Private tracker (`login.php`, Cloudflare front). Needs an account. |
-| Comet/MediaFusion Comet-ElfHosted instance | Not added; the three public Comet instances used instead. |
+Akidev indexers only accept an info hash (`title`, `hash`, `magnet`, `size`, `file_idx`, `seeders`); a row with only a direct `url` is dropped. So these addons cannot go into `sources.json` without an engine change that adds an HTTP stream source.
 
-If the user has a DesiTorrents or BwTorrents account and the site offers a personal RSS link with a passkey, that link can go in a per-user plugin (with the passkey in the plugin file, never in `sources.json`). No such feed could be checked without an account.
+Checked and found not to have the missing episodes (as torrents):
+
+- Torrentio (default and with every provider: 0 for Koffee S09E07/E09/E10, Bigg Boss S20E02/E03/E10/E50)
+- TorrentClaw (S09E07/E09/E10, Bigg Boss S20E02+), Comet (all 3 instances), Meteor, MediaFusion (Midnight and Wizards), StremThru (official and Midnight), Zilean, TorrentsDB, Knaben, Bitmagnet, BT4G, TorrentGalaxy, TheRARBG, apibay, Bitsearch, Torrents-CSV.
+- 1TamilMV: phrase search for "Bigg Boss 2026" gives 0; 1TamilBlasters has the 2026 Tamil Bigg Boss only; 5MovieRulz is direct download.
+- ~25 other Stremio torrent addons from stremio-addons.net (cinetorrent, filtorrent, addtorr, magnetio, magnetar, viptorrent, torrinapp, orion, debrid-search, supreme, pleiadesstream-torrents, seedoca, watcho, pipe, indtorrents, desiflix, bharat-binge, indiastreams, raghav-sources, access-bollywood, indian-cinema, muft, watchnest): 0 torrent rows for the gaps. IndTorrents is movies only. VipTorrent/DesiFlix return HTTP only.
+- 1337x, EXT.to, UIndex: Cloudflare challenge. EXT.to supplied the Bigg Boss S20E01 and Koffee S09E02 rows that Torrentio carries; no other S20 rows came through Torrentio.
+
+## Not added: private trackers
+
+- **DesiTorrents** (UNIT3D): API `GET https://desitorrents.tv/api/v1/torrents/filter` with `Authorization: Bearer <API key>` (API key from the account's Settings page; register is invite-only). Search accepts `name`, `seasonNumber`, `episodeNumber`, `perPage`. The filter response carries `magnet_link` only when the site enables magnet links; otherwise `download_link` is a .torrent file (a data indexer cannot hash it).
+  A plugin template is in `plugins/desitorrents.json` with the placeholder `PUT-YOUR-DESITORRENTS-API-KEY-HERE`. **It has not been tested: no account was available.** The API answered `401 Unauthenticated` without a key, so the endpoint exists.
+- **BwTorrents**: PHP tracker behind login (`takelogin.php`; signup page goes through Cloudflare from this network). No API; a login-scraping code plugin would need a user account.
+
+## If all episodes are wanted
+
+1. Get a DesiTorrents API key and put it in a personal copy of `plugins/desitorrents.json` (the file is plain text; never put the key in `sources.json`). This is the most likely place that has the daily Hindi episodes as torrents.
+2. A BwTorrents account for a login-based code plugin (not built; needs an account to test).
+3. Add HTTP-stream support to Akidev (`crates/core`), then add hdhub / DesiFlix as sources. Those two already return Koffee S09E07/E09/E10 and Bigg Boss S20E02+ as HTTP links.
+4. Wait for public torrents: the JHS/HDHub4u files have only trickled into StremThru/Comet/TorBox (a few episodes). They may appear for the rest later.
 
 ## Tests
 
-- Source checker: `version 56: 37 indexers, 4 providers`.
-- Code repo tests: 440 passed, including parser tests with saved real answers in `crates/core/tests/fixtures/indexers/`:
-  `bitmagnet.xml`, `torrentclaw.json`, `meteor.json`, `comet.json`, `mediafusion.json`, `stremthru-torz.xml`, `torrentgalaxy.xml`, `therarbg.xml`, `bt4g.xml`.
-- Local release search: `try-local.sh sources.json` for series-tt33094114-s1e1, series-tt33094114-s2e2, series-tt7336778-s1e1, series-tt0445883-s1e1, series-tt0445883-s4e1, series-tt0445883-s6e1, series-tt0445883-s6e15.
+- Source checker: `version 58: 39 indexers, 4 providers`.
+- Code repo: `cargo test -p akidev-core` — 441 passed.
+- Plugin checker: `PLUGIN OK: desitorrents (1 indexers, 0 catalogues, 0 services, module checked: false)`.
+- try-local.sh results are listed in the table above.
 
 ## Limits
 
-- One sample per endpoint. Uptime is not measured.
-- The season pack results depend on the torrent file list being available at play time.
-- Koffee with Karan season 2 has no single-season release in the indexes checked; the multi-season pack (S01-S06) is refused by the engine on purpose.
+- One day's sample (2026-12-27). Torrent availability changes daily.
+- This network blocks Torrentio, Knaben, BT4G, 1337x and the official StremThru host; those answers were read through a read-only reader (`r.jina.ai`) where noted.
+- Bigg Boss S20 episodes after E64 were only sampled (E100, E106); the full 106-episode check was not run because 101 episodes have no public torrent in any index checked.

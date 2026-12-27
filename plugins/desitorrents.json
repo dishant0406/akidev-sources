@@ -1,0 +1,56 @@
+{
+  "plugin": 1,
+  "id": "desitorrents",
+  "name": "DesiTorrents",
+  "version": 1,
+  "indexers": [
+    {
+      "id": "desitorrents",
+      "name": "DesiTorrents",
+      "kinds": [
+        "series",
+        "movie"
+      ],
+      "fanout": "per-title",
+      "hosts": [
+        "https://desitorrents.tv"
+      ],
+      "request": {
+        "path": "/api/v1/torrents/filter",
+        "query": {
+          "name": "{term}",
+          "seasonNumber": {
+            "$kind": {
+              "series": "{season}",
+              "movie": ""
+            }
+          },
+          "episodeNumber": {
+            "$kind": {
+              "series": "{episode}",
+              "movie": ""
+            }
+          },
+          "perPage": "100"
+        },
+        "headers": {
+          "authorization": "Bearer PUT-YOUR-DESITORRENTS-API-KEY-HERE",
+          "accept": "application/json"
+        }
+      },
+      "response": {
+        "format": "json",
+        "rows": "data.*.attributes",
+        "fields": {
+          "title": "name",
+          "hash": {
+            "magnet_hash": "magnet_link"
+          },
+          "magnet": "magnet_link",
+          "size": "size",
+          "seeders": "seeders"
+        }
+      }
+    }
+  ]
+}

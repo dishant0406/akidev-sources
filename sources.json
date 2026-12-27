@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "version": 56,
+  "version": 58,
   "trackers": [
     "udp://tracker.opentrackr.org:1337/announce",
     "http://tracker.opentrackr.org:1337/announce",
@@ -1352,8 +1352,126 @@
       "fanout": "once",
       "min_interval_secs": 1,
       "hosts": [
-        "https://comet.feels.legal",
-        "https://cometfortheweebs.midnightignite.me",
+        "https://comet.feels.legal"
+      ],
+      "request": {
+        "path": {
+          "$kind": {
+            "movie": "/stream/movie/{imdb}.json",
+            "series": "/stream/series/{imdb}:{season}:{episode}.json"
+          }
+        }
+      },
+      "response": {
+        "format": "json",
+        "rows": "streams",
+        "dedupe": {
+          "avoid": "(?i)(?:^|[^a-z0-9])(?:bonus|discarded|deleted|behind[ ._]*the[ ._]*scenes|bloopers?|outtakes?)(?:[^a-z0-9]|$)"
+        },
+        "fields": {
+          "title": {
+            "coalesce": [
+              "behaviorHints.filename",
+              {
+                "regex": {
+                  "from": "description",
+                  "pattern": "📄\\s*([^\\n]+)"
+                }
+              }
+            ]
+          },
+          "hash": "infoHash",
+          "file_idx": "fileIdx",
+          "size": {
+            "coalesce": [
+              "behaviorHints.videoSize",
+              {
+                "regex": {
+                  "from": "description",
+                  "pattern": "(?i)💾\\s*([0-9.]+\\s*(?:KB|MB|GB|TB))"
+                }
+              }
+            ]
+          },
+          "seeders": {
+            "regex": {
+              "from": "description",
+              "pattern": "👤\\s*([0-9]+)"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "comet-midnight",
+      "name": "Comet (Midnight)",
+      "kinds": [
+        "series",
+        "movie"
+      ],
+      "fanout": "once",
+      "min_interval_secs": 1,
+      "hosts": [
+        "https://cometfortheweebs.midnightignite.me"
+      ],
+      "request": {
+        "path": {
+          "$kind": {
+            "movie": "/stream/movie/{imdb}.json",
+            "series": "/stream/series/{imdb}:{season}:{episode}.json"
+          }
+        }
+      },
+      "response": {
+        "format": "json",
+        "rows": "streams",
+        "dedupe": {
+          "avoid": "(?i)(?:^|[^a-z0-9])(?:bonus|discarded|deleted|behind[ ._]*the[ ._]*scenes|bloopers?|outtakes?)(?:[^a-z0-9]|$)"
+        },
+        "fields": {
+          "title": {
+            "coalesce": [
+              "behaviorHints.filename",
+              {
+                "regex": {
+                  "from": "description",
+                  "pattern": "📄\\s*([^\\n]+)"
+                }
+              }
+            ]
+          },
+          "hash": "infoHash",
+          "file_idx": "fileIdx",
+          "size": {
+            "coalesce": [
+              "behaviorHints.videoSize",
+              {
+                "regex": {
+                  "from": "description",
+                  "pattern": "(?i)💾\\s*([0-9.]+\\s*(?:KB|MB|GB|TB))"
+                }
+              }
+            ]
+          },
+          "seeders": {
+            "regex": {
+              "from": "description",
+              "pattern": "👤\\s*([0-9]+)"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "comet-wizards",
+      "name": "Comet (Wizards)",
+      "kinds": [
+        "series",
+        "movie"
+      ],
+      "fanout": "once",
+      "min_interval_secs": 1,
+      "hosts": [
         "https://comet.forthewizards.uk"
       ],
       "request": {
@@ -1449,30 +1567,14 @@
       "fallback": true,
       "min_interval_secs": 1,
       "hosts": [
+        "https://stremthru.13377001.xyz",
         "https://stremthrufortheweebs.midnightignite.me"
       ],
       "request": {
         "path": "/v0/torznab/api",
         "query": {
-          "t": {
-            "$kind": {
-              "series": "tvsearch",
-              "movie": "movie"
-            }
-          },
-          "imdbid": "{imdb}",
-          "season": {
-            "$kind": {
-              "series": "{season}",
-              "movie": ""
-            }
-          },
-          "ep": {
-            "$kind": {
-              "series": "{episode}",
-              "movie": ""
-            }
-          }
+          "t": "search",
+          "imdbid": "{imdb}"
         }
       },
       "response": {
