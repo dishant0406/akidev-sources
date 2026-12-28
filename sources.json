@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "version": 58,
+  "version": 59,
   "trackers": [
     "udp://tracker.opentrackr.org:1337/announce",
     "http://tracker.opentrackr.org:1337/announce",
@@ -1800,6 +1800,14 @@
       "server_only": true
     }
   ],
+  "links": [
+    {
+      "id": "hdhub",
+      "name": "HdHub",
+      "url": "https://hdhub.thevolecitor.qzz.io/eyJ0b3Jib3giOiJ1bnNldCIsInF1YWxpdGllcyI6IjIxNjBwLDEwODBwLDcyMHAiLCJzb3J0IjoiZGVzYyJ9/stream/series/{imdb}:{season}:{episode}.json",
+      "files": ["pixeldrain.dev", "pixeldrain.com", "r2.cloudflarestorage.com"]
+    }
+  ],
   "providers": [
     {
       "id": "anilist",
@@ -3452,7 +3460,7 @@
       }
     ],
     "about": {
-      "attribution": "Metadata from AniList, Cinemeta and TVMaze (CC BY-SA). Playback links come from public sources, including Nyaa. Akidev stores no media.",
+      "attribution": "Metadata from AniList, Cinemeta and TVMaze (CC BY-SA). Playback links come from public sources, including Nyaa and HdHub. Akidev stores no media.",
       "catalogues": [
         "AniList",
         "Cinemeta",

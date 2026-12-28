@@ -199,6 +199,7 @@ This is the shape of `sources.json`. It is shortened here (the real file has man
 | `providers` | yes | The catalogues. 1 to 64. |
 | `mappers` | no | Id mappers. At most 8. |
 | `subtitles` | no | Subtitle sources. At most 16. |
+| `links` | no | Addons with direct download links, for episodes no torrent has. At most 4. Each has `id`, `name`, `url` (with `{imdb}`, `{season}`, `{episode}`) and `files`, the only hosts a link may be on. |
 | `chains` | yes | Which providers answer for each kind, in order. |
 | `screens` | no | The tabs, sorts, genres, home rows and credits. When it is missing, the built-in screens are used. |
 

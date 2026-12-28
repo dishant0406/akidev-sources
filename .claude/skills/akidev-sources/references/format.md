@@ -336,6 +336,18 @@ Fields: `id`, `url`, `lang` (2 or 3 letters) required; `label`, `format` (`srt`,
 
 ---
 
+## Links (direct downloads)
+
+`links` is a list, at most 4, of Stremio addons that list direct download links for series episodes. Asked only when no torrent could play. Old apps ignore it.
+
+```json
+{ "id": "name", "name": "Name", "url": "https://addon.example/stream/series/{imdb}:{season}:{episode}.json", "files": ["files.example"] }
+```
+
+- `url`: HTTPS, with `{imdb}`, `{season}` and `{episode}`. No account key.
+- `files`: the only hosts a link may be on; a subdomain counts.
+- A row is used only if the first line of its `description` ends in a `.mkv` or `.mp4` name that carries that season and episode.
+
 ## 8. Screens
 
 ```json
