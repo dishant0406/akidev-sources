@@ -201,6 +201,7 @@ This is the shape of `sources.json`. It is shortened here (the real file has man
 | `subtitles` | no | Subtitle sources. At most 16. |
 | `links` | no | Addons with direct download links, for episodes no torrent has. At most 4. Each has `id`, `name`, `url` (with `{imdb}`, `{season}`, `{episode}`) and `files`, the only hosts a link may be on. |
 | `chains` | yes | Which providers answer for each kind, in order. |
+| `backups` | no | Which providers answer for a kind when its whole chain failed. See [Backups](#backups). |
 | `screens` | no | The tabs, sorts, genres, home rows and credits. When it is missing, the built-in screens are used. |
 
 Two things a signed document can **never** contain: a `code` field (WebAssembly) and `services` (stream services). Those are plugin-only. A document that has one is refused. A document over 1 MiB is refused too.
@@ -720,6 +721,8 @@ Here is a small real one, TVMaze:
 | `search` | no | A search. |
 | `detail` | yes | One title in full. |
 | `image_hosts` | no | The hosts its pictures live on. At most 16. |
+| `pause_secs` | no | After the service refuses a request (403 or 429) it is left alone for this long, and what is asked meanwhile fails at once. The time in its own `Retry-After` wins. Default 0: asked again every time. At most 3600. |
+| `chain_id` | no | Only for a [backup](#backups): how an id of the kind's chain is written for this service, such as `anilist:{id}`. |
 
 **`image_hosts`**: the website's image proxy fetches a picture **only** from these hosts (an entry matches that host and its subdomains), from the hosts other providers name, and from ones the operator adds with the `IMAGE_HOSTS` setting. Give a bare host name, with no `https://`, no path and no port.
 
@@ -866,6 +869,7 @@ An `order` is a list of keys. Rows are compared by the first key, then by the ne
 | `root` | no | Where the title is in the answer. The paths below start there. |
 | `missing` | no | Conditions: a title matching any of these does not exist (a service that answers with a placeholder). |
 | `description` | no | Where the synopsis is. |
+| `ttl_secs` | no | How long an answer is reused. Default 600. At most 86400 (a day). |
 | `count_episodes` | no | `true`: the number of episodes is the number listed. |
 | `imdb_id` | no | Where the IMDb id is. Releases are searched with it. |
 | `tvdb_id` | no | Where the TV database id is. It confirms a title match when IMDb is missing. |
@@ -928,6 +932,21 @@ An `order` is a list of keys. Rows are compared by the first key, then by the ne
 - The first provider in the list answers. If it returns nothing or fails, the next one answers. An outage makes a row smaller, not empty.
 - Each built-in kind needs 1 to 8 providers. A provider can appear only once per kind. Every one named must exist and serve that kind.
 - Plugin catalogues are **not** part of a chain. They are searched in addition, after the built-in results.
+- Every provider in a chain must use the same ids, because a title's id does not say which one it came from. A service with ids of its own is a backup.
+
+### Backups
+
+`backups` says which providers answer when **every** provider of a kind's chain failed. AniList is the only anime catalogue in the chain, so Kitsu (through the Anime Kitsu addon) stands behind it.
+
+```json
+"backups": { "anime": ["animekitsu"] }
+```
+
+- A backup is asked only after a failure. When the chain answers that there is nothing, there is nothing.
+- It has ids of its own, so its titles say where they come from (`anime-animekitsu~kitsu_3a7442`) and open from the backup later too, also when the chain is back.
+- With a `chain_id` it can also find a title by the chain's id. The title keeps the id it was asked for, so links and watch history stay the same.
+- At most 4 per kind. A backup must exist, serve the kind, not be in the kind's chain, and have an id of only letters and digits.
+- An app from before there were backups ignores the field. That is why they are not in `chains`: such an app would take a Kitsu id for an AniList one and open another title.
 
 ---
 
@@ -1484,6 +1503,8 @@ A service that needs something these cannot say needs a change to the engine in 
 | `max_requests_per_day` | greater than 0 when present |
 | `ttl_secs` | at most 86400 |
 | Providers in one chain | 1 to 8, no repeats |
+| Backups of one kind | 4, no repeats |
+| `pause_secs` | at most 3600 |
 | `min_version_message` | 300 characters |
 | `paging.max` | 1 to 200; `per_page` 1 to `max` |
 | Tabs, sorts | 1 to 16 each |

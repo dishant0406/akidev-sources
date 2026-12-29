@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "version": 59,
+  "version": 60,
   "trackers": [
     "udp://tracker.opentrackr.org:1337/announce",
     "http://tracker.opentrackr.org:1337/announce",
@@ -1815,6 +1815,7 @@
         "anime"
       ],
       "base_url": "https://graphql.anilist.co",
+      "pause_secs": 600,
       "sorts": {
         "default": "POPULARITY_DESC",
         "popularity": "POPULARITY_DESC",
@@ -1932,6 +1933,7 @@
           }
         },
         "rows": "data.Page.media",
+        "ttl_secs": 1800,
         "check": {
           "error": "errors",
           "message": "errors.0.message"
@@ -2003,6 +2005,7 @@
           }
         },
         "id_pattern": "^[0-9]+$",
+        "ttl_secs": 3600,
         "check": {
           "error": "errors",
           "message": "errors.0.message"
@@ -2691,6 +2694,224 @@
         "yts.gg",
         "yts.mx"
       ]
+    },
+    {
+      "id": "animekitsu",
+      "kinds": [
+        "anime"
+      ],
+      "base_url": "https://anime-kitsu.strem.fun",
+      "chain_id": "anilist:{id}",
+      "pause_secs": 600,
+      "sorts": {
+        "default": "kitsu-anime-popular",
+        "trending": "kitsu-anime-airing",
+        "score": "kitsu-anime-rating",
+        "recent": "kitsu-anime-airing"
+      },
+      "card": {
+        "id": "id",
+        "title": {
+          "coalesce": [
+            "name",
+            {
+              "const": "Untitled"
+            }
+          ]
+        },
+        "title_variants": [
+          "name",
+          "aliases"
+        ],
+        "poster": "poster",
+        "banner": {
+          "regex": {
+            "from": "background",
+            "pattern": "^(https://images\\.metahub\\.space/.+)$"
+          }
+        },
+        "format": {
+          "map": {
+            "from": {
+              "coalesce": [
+                "animeType",
+                "type"
+              ]
+            },
+            "table": [
+              [
+                "movie",
+                "MOVIE"
+              ],
+              [
+                "ova",
+                "OVA"
+              ],
+              [
+                "ona",
+                "ONA"
+              ],
+              [
+                "special",
+                "SPECIAL"
+              ],
+              [
+                "music",
+                "MUSIC"
+              ],
+              [
+                "tv",
+                "TV"
+              ],
+              [
+                "series",
+                "TV"
+              ]
+            ]
+          }
+        },
+        "status": {
+          "map": {
+            "from": "status",
+            "table": [
+              [
+                "finished",
+                "FINISHED"
+              ],
+              [
+                "current",
+                "RELEASING"
+              ],
+              [
+                "upcoming",
+                "NOT_YET_RELEASED"
+              ],
+              [
+                "unreleased",
+                "NOT_YET_RELEASED"
+              ],
+              [
+                "tba",
+                "NOT_YET_RELEASED"
+              ]
+            ]
+          }
+        },
+        "release_date": {
+          "coalesce": [
+            {
+              "regex": {
+                "from": "videos.0.released",
+                "pattern": "^(\\d{4}-\\d{2}-\\d{2})"
+              }
+            },
+            {
+              "year": "releaseInfo"
+            }
+          ]
+        },
+        "year": {
+          "year": "releaseInfo"
+        },
+        "runtime_minutes": {
+          "minutes": "runtime"
+        },
+        "score": {
+          "scale": {
+            "from": "imdbRating",
+            "by": 10
+          }
+        },
+        "popularity": "userCount",
+        "genres": "genres"
+      },
+      "list": {
+        "request": {
+          "url": "{base}/catalog/anime/{sort}{?/skip={skip}?}.json"
+        },
+        "rows": "metas",
+        "ttl_secs": 21600,
+        "dedupe": "id",
+        "drop": [
+          {
+            "path": "poster",
+            "exists": false
+          }
+        ],
+        "genre": "genres",
+        "year": {
+          "year": "releaseInfo"
+        },
+        "order": {
+          "recent": [
+            {
+              "by": {
+                "year": "releaseInfo"
+              },
+              "compare": "number",
+              "descending": true
+            }
+          ]
+        },
+        "paging": {
+          "per_page": 24,
+          "max": 50,
+          "style": "skip",
+          "size": 20,
+          "window": {
+            "when": [
+              "genre",
+              "year",
+              "sort:recent"
+            ],
+            "pages": 4
+          }
+        }
+      },
+      "search": {
+        "request": {
+          "url": "{base}/catalog/anime/kitsu-anime-list/search={term}.json"
+        },
+        "rows": "metas",
+        "ttl_secs": 3600,
+        "drop": [
+          {
+            "path": "poster",
+            "exists": false
+          }
+        ]
+      },
+      "detail": {
+        "request": {
+          "url": "{base}/meta/anime/{id}.json"
+        },
+        "id_pattern": "^(kitsu|anilist):[0-9]+$",
+        "ttl_secs": 3600,
+        "root": "meta",
+        "description": "description",
+        "count_episodes": true,
+        "trailer": {
+          "site": {
+            "const": "youtube"
+          },
+          "id": "trailers.0.source"
+        },
+        "episodes": {
+          "rows": "videos",
+          "drop": [
+            {
+              "path": "released",
+              "after_today": {}
+            }
+          ],
+          "id": "id",
+          "season": "season",
+          "number": "episode",
+          "name": "title",
+          "airdate": "released"
+        }
+      },
+      "image_hosts": []
     }
   ],
   "mappers": [
@@ -3282,6 +3503,11 @@
       "yts"
     ]
   },
+  "backups": {
+    "anime": [
+      "animekitsu"
+    ]
+  },
   "screens": {
     "tabs": [
       {
@@ -3460,9 +3686,10 @@
       }
     ],
     "about": {
-      "attribution": "Metadata from AniList, Cinemeta and TVMaze (CC BY-SA). Playback links come from public sources, including Nyaa and HdHub. Akidev stores no media.",
+      "attribution": "Metadata from AniList, Kitsu, Cinemeta and TVMaze (CC BY-SA). Playback links come from public sources, including Nyaa and HdHub. Akidev stores no media.",
       "catalogues": [
         "AniList",
+        "Kitsu",
         "Cinemeta",
         "TVMaze",
         "YTS"
